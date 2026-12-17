@@ -55,3 +55,9 @@ Feature: Pluck command available for the object cache
     Then the return code should be 1
     And STDOUT should be empty
 
+    When I run `wp eval '$r0 = WP_CLI::runcommand( "cache pluck unknown_key test", [ "launch" => false, "exit_error" => false, "return" => "all" ] ); $r1 = WP_CLI::runcommand( "cache pluck my_key missing_nested_key", [ "launch" => false, "exit_error" => false, "return" => "all" ] ); echo $r0->return_code . ":" . $r1->return_code . ":continued";'`
+    Then STDOUT should be:
+      """
+      0:1:continued
+      """
+

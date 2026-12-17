@@ -42,6 +42,12 @@ Feature: Pluck command available for the transient cache
     Then the return code should be 1
     And STDOUT should be empty
 
+    When I run `wp eval '$r0 = WP_CLI::runcommand( "transient pluck unknown_key foo", [ "launch" => false, "exit_error" => false, "return" => "all" ] ); $r1 = WP_CLI::runcommand( "transient pluck my_key missing_nested_key", [ "launch" => false, "exit_error" => false, "return" => "all" ] ); echo $r0->return_code . ":" . $r1->return_code . ":continued";'`
+    Then STDOUT should be:
+      """
+      0:1:continued
+      """
+
   Scenario: Nested values from site transient can be retrieved at any depth.
     Given a WP multisite install
     And these setup commands:
