@@ -32,10 +32,15 @@ Feature: Pluck command available for the transient cache
       """
 
     When I try `wp transient pluck unknown_key foo`
-    Then STDERR should be:
+    Then the return code should be 0
+    And STDERR should be:
       """
       Warning: Transient with key "unknown_key" is not set.
       """
+
+    When I try `wp transient pluck my_key missing_nested_key`
+    Then the return code should be 1
+    And STDOUT should be empty
 
   Scenario: Nested values from site transient can be retrieved at any depth.
     Given a WP multisite install
@@ -57,7 +62,12 @@ Feature: Pluck command available for the transient cache
       """
 
     When I try `wp transient pluck unknown_key foo --network`
-    Then STDERR should be:
+    Then the return code should be 0
+    And STDERR should be:
       """
       Warning: Transient with key "unknown_key" is not set.
       """
+
+    When I try `wp transient pluck my_key missing_nested_key --network`
+    Then the return code should be 1
+    And STDOUT should be empty

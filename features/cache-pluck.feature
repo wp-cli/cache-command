@@ -45,8 +45,13 @@ Feature: Pluck command available for the object cache
       """
 
     When I try `wp cache pluck unknown_key test`
-    Then STDERR should be:
+    Then the return code should be 0
+    And STDERR should be:
       """
       Warning: No object found for the key 'unknown_key' in group 'default'
       """
+
+    When I try `wp cache pluck my_key missing_nested_key`
+    Then the return code should be 1
+    And STDOUT should be empty
 
