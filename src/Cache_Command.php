@@ -474,7 +474,7 @@ class Cache_Command extends WP_CLI_Command {
 
 		if ( false === $value ) {
 			WP_CLI::warning( "No object found for the key '$key' in group '$group'" );
-			exit;
+			WP_CLI::halt( 0 );
 		}
 
 		$key_path = array_map(
@@ -492,7 +492,7 @@ class Cache_Command extends WP_CLI_Command {
 		try {
 			$value = $traverser->get( $key_path );
 		} catch ( \Exception $e ) {
-			die( 1 );
+			WP_CLI::halt( 1 );
 		}
 
 		WP_CLI::print_value( $value, $assoc_args );
