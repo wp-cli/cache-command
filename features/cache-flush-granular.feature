@@ -277,6 +277,7 @@ Feature: Granular cache flushing operations
         wp_cache_set( 'post_2', array( 'ID' => 2 ), 'posts' );
         wp_cache_set( 'meta_1', array( 'key' => 'value' ), 'post_meta' );
         wp_cache_set( 1, array( 1 ), 'category_relationships' );
+        wp_cache_set( 'last_changed', 'stale', 'terms' );
       };
       $verify_group_cleared = function(){
         if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_group' ) ) {
@@ -284,7 +285,8 @@ Feature: Granular cache flushing operations
           $post2 = wp_cache_get( 'post_2', 'posts' );
           $meta = wp_cache_get( 'meta_1', 'post_meta' );
           $rel = wp_cache_get( 1, 'category_relationships' );
-          if ( false !== $post1 || false !== $post2 || false !== $meta || false !== $rel ) {
+          $terms_last_changed = wp_cache_get( 'last_changed', 'terms' );
+          if ( false !== $post1 || false !== $post2 || false !== $meta || false !== $rel || false !== $terms_last_changed ) {
             WP_CLI::error( 'Group cache was not properly cleared.' );
           }
         }

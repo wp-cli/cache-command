@@ -646,6 +646,8 @@ class Cache_Command extends WP_CLI_Command {
 				$groups[] = "{$taxonomy}_relationships";
 			}
 			$this->flush_cache_groups( 'post', $groups );
+			// Invalidate cached term queries so they cannot repopulate stale object relationships.
+			wp_cache_delete( 'last_changed', 'terms' );
 			WP_CLI::success( 'Post caches cleared.' );
 		}
 	}
