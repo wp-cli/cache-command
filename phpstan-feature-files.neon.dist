@@ -1,0 +1,14 @@
+# Opts this package into the static analysis of the PHP blocks in its feature files.
+#
+# The defaults in `wp-cli/wp-cli-tests` (`phpstan/feature-files.neon`) are applied
+# first, so this file only needs to hold package-specific overrides.
+
+parameters:
+	ignoreErrors:
+		# WordPress core's `WP_Object_Cache::flush_group()` stub declares `@return true`,
+		# but `Dummy_Object_Cache` intentionally returns `false` to simulate a drop-in
+		# object cache that refuses to flush a group.
+		-
+			identifier: return.type
+			message: '#^Method Dummy_Object_Cache::flush_group\(\) should return true but returns false\.$#'
+			path: '*/cache.feature_L*.php'
