@@ -611,4 +611,227 @@ class Cache_Command extends WP_CLI_Command {
 			}
 		}
 	}
+
+	/**
+	 * Clears post related caches.
+	 *
+	 * @subcommand flush-post
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<id>]
+	 * : Post ID. If not specified, clears all post caches, which requires
+	 * WordPress 6.1+ and an object cache that supports group flushing.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Clear all post caches.
+	 *     $ wp cache flush-post
+	 *     Success: Post caches cleared.
+	 *
+	 *     # Clear cache for a specific post.
+	 *     $ wp cache flush-post 123
+	 *     Success: Post cache for ID 123 cleared.
+	 *
+	 * @param array<string> $args Positional arguments.
+	 */
+	public function flush_post( $args ) {
+		if ( ! empty( $args ) ) {
+			$post_id = $this->get_object_id( $args[0], 'post' );
+			clean_post_cache( $post_id );
+			WP_CLI::success( "Post cache for ID $post_id cleared." );
+		} else {
+			$groups = array( 'posts', 'post_meta' );
+			foreach ( get_taxonomies() as $taxonomy ) {
+				$groups[] = "{$taxonomy}_relationships";
+			}
+			$this->flush_cache_groups( 'post', $groups );
+			// Invalidate cached term queries so they cannot repopulate stale object relationships.
+			wp_cache_delete( 'last_changed', 'terms' );
+			WP_CLI::success( 'Post caches cleared.' );
+		}
+	}
+
+	/**
+	 * Clears term related caches.
+	 *
+	 * @subcommand flush-term
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<id>]
+	 * : Term ID. If not specified, clears all term caches, which requires
+	 * WordPress 6.1+ and an object cache that supports group flushing.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Clear all term caches.
+	 *     $ wp cache flush-term
+	 *     Success: Term caches cleared.
+	 *
+	 *     # Clear cache for a specific term.
+	 *     $ wp cache flush-term 5
+	 *     Success: Term cache for ID 5 cleared.
+	 *
+	 * @param array<string> $args Positional arguments.
+	 */
+	public function flush_term( $args ) {
+		if ( ! empty( $args ) ) {
+			$term_id  = $this->get_object_id( $args[0], 'term' );
+			$term     = get_term( $term_id );
+			$taxonomy = ( $term && ! is_wp_error( $term ) ) ? $term->taxonomy : '';
+			clean_term_cache( $term_id, $taxonomy );
+			wp_cache_delete( $term_id, 'term_meta' );
+			WP_CLI::success( "Term cache for ID $term_id cleared." );
+		} else {
+			$this->flush_cache_groups( 'term', array( 'terms', 'term_meta' ) );
+			// Hierarchies are stored in the `{$taxonomy}_children` option, not in a term cache group.
+			foreach ( get_taxonomies() as $taxonomy ) {
+				clean_taxonomy_cache( $taxonomy );
+			}
+			WP_CLI::success( 'Term caches cleared.' );
+		}
+	}
+
+	/**
+	 * Clears comment related caches.
+	 *
+	 * @subcommand flush-comment
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<id>]
+	 * : Comment ID. If not specified, clears all comment caches, which requires
+	 * WordPress 6.1+ and an object cache that supports group flushing.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Clear all comment caches.
+	 *     $ wp cache flush-comment
+	 *     Success: Comment caches cleared.
+	 *
+	 *     # Clear cache for a specific comment.
+	 *     $ wp cache flush-comment 42
+	 *     Success: Comment cache for ID 42 cleared.
+	 *
+	 * @param array<string> $args Positional arguments.
+	 */
+	public function flush_comment( $args ) {
+		if ( ! empty( $args ) ) {
+			$comment_id = $this->get_object_id( $args[0], 'comment' );
+			clean_comment_cache( $comment_id );
+			wp_cache_delete( $comment_id, 'comment_meta' );
+			WP_CLI::success( "Comment cache for ID $comment_id cleared." );
+		} else {
+			$this->flush_cache_groups( 'comment', array( 'comment', 'comment_meta' ) );
+			WP_CLI::success( 'Comment caches cleared.' );
+		}
+	}
+
+	/**
+	 * Clears user related caches.
+	 *
+	 * @subcommand flush-user
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<id>]
+	 * : User ID. If not specified, clears all user caches, which requires
+	 * WordPress 6.1+ and an object cache that supports group flushing.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Clear all user caches.
+	 *     $ wp cache flush-user
+	 *     Success: User caches cleared.
+	 *
+	 *     # Clear cache for a specific user.
+	 *     $ wp cache flush-user 1
+	 *     Success: User cache for ID 1 cleared.
+	 *
+	 * @param array<string> $args Positional arguments.
+	 */
+	public function flush_user( $args ) {
+		if ( ! empty( $args ) ) {
+			$user_id = $this->get_object_id( $args[0], 'user' );
+			clean_user_cache( $user_id );
+			wp_cache_delete( $user_id, 'user_meta' );
+			WP_CLI::success( "User cache for ID $user_id cleared." );
+		} else {
+			$this->flush_cache_groups( 'user', array( 'users', 'user_meta', 'userlogins', 'userslugs', 'useremail' ) );
+			WP_CLI::success( 'User caches cleared.' );
+		}
+	}
+
+	/**
+	 * Clears option related caches.
+	 *
+	 * @subcommand flush-option
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<name>]
+	 * : Option name. If not specified, clears all option caches, which requires
+	 * WordPress 6.1+ and an object cache that supports group flushing.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Clear all option caches.
+	 *     $ wp cache flush-option
+	 *     Success: Option caches cleared.
+	 *
+	 *     # Clear cache for a specific option.
+	 *     $ wp cache flush-option my_option
+	 *     Success: Option cache for 'my_option' cleared.
+	 *
+	 * @param array<string> $args Positional arguments.
+	 */
+	public function flush_option( $args ) {
+		if ( ! empty( $args ) ) {
+			$option_name = $args[0];
+			wp_cache_delete( 'alloptions', 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+			wp_cache_delete( $option_name, 'options' );
+			WP_CLI::success( "Option cache for '$option_name' cleared." );
+		} else {
+			$this->flush_cache_groups( 'option', array( 'options' ) );
+			WP_CLI::success( 'Option caches cleared.' );
+		}
+	}
+
+	/**
+	 * Validates an object ID argument.
+	 *
+	 * Only accepts positive integers, so that values like "1.5" or "1e3" are not
+	 * silently turned into another ID.
+	 *
+	 * @param string $arg  The ID argument.
+	 * @param string $type Object type, used in the error message.
+	 * @return int The object ID.
+	 */
+	private function get_object_id( $arg, $type ) {
+		if ( ! preg_match( '/^[0-9]+$/', $arg ) || (int) $arg <= 0 ) {
+			WP_CLI::error( "Please provide a valid {$type} ID." );
+		}
+
+		return (int) $arg;
+	}
+
+	/**
+	 * Flushes the given cache groups, erroring out if group flushing is unavailable or fails.
+	 *
+	 * @param string        $type   Object type, used in error messages.
+	 * @param array<string> $groups Cache groups to flush.
+	 */
+	private function flush_cache_groups( $type, $groups ) {
+		if ( ! function_exists( 'wp_cache_supports' ) || ! function_exists( 'wp_cache_flush_group' ) || ! wp_cache_supports( 'flush_group' ) ) {
+			WP_CLI::error( "Flushing all {$type} caches requires WordPress 6.1+ and an object cache that supports group flushing." );
+		}
+
+		foreach ( $groups as $group ) {
+			if ( ! wp_cache_flush_group( $group ) ) {
+				WP_CLI::error( "Failed to flush {$type} caches." );
+			}
+		}
+	}
 }
