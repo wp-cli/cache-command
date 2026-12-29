@@ -164,6 +164,18 @@ Errors if the object cache can't be flushed.
 
 
 
+### wp cache flush-comment
+
+Clears comment related caches.
+
+~~~
+wp cache flush-comment 
+~~~
+
+
+
+
+
 ### wp cache flush-group
 
 Removes all cache items in a group, if the object cache implementation supports it.
@@ -182,6 +194,54 @@ wp cache flush-group <group>
     # Clear cache group.
     $ wp cache flush-group my_group
     Success: Cache group 'my_group' was flushed.
+
+
+
+### wp cache flush-option
+
+Clears option related caches.
+
+~~~
+wp cache flush-option 
+~~~
+
+
+
+
+
+### wp cache flush-post
+
+Clears post related caches.
+
+~~~
+wp cache flush-post 
+~~~
+
+
+
+
+
+### wp cache flush-term
+
+Clears term related caches.
+
+~~~
+wp cache flush-term 
+~~~
+
+
+
+
+
+### wp cache flush-user
+
+Clears user related caches.
+
+~~~
+wp cache flush-user 
+~~~
+
+
 
 
 
