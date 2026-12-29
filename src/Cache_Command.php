@@ -802,15 +802,16 @@ class Cache_Command extends WP_CLI_Command {
 	/**
 	 * Validates an object ID argument.
 	 *
-	 * Only accepts positive integers, so that values like "1.5" or "1e3" are not
-	 * silently turned into another ID.
+	 * Only accepts positive integers within PHP's integer range, so that values
+	 * like "1.5", "1e3", or numbers exceeding PHP_INT_MAX are not silently
+	 * turned into another ID.
 	 *
 	 * @param string $arg  The ID argument.
 	 * @param string $type Object type, used in the error message.
 	 * @return int The object ID.
 	 */
 	private function get_object_id( $arg, $type ) {
-		if ( ! preg_match( '/^[0-9]+$/', $arg ) || (int) $arg <= 0 ) {
+		if ( ! preg_match( '/^[0-9]+$/', $arg ) || (int) $arg <= 0 || ltrim( $arg, '0' ) !== (string) (int) $arg ) {
 			WP_CLI::error( "Please provide a valid {$type} ID." );
 		}
 

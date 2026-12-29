@@ -205,7 +205,7 @@ Feature: Granular cache flushing operations
       """
 
   @skip-object-cache
-  Scenario Outline: Non-positive or non-integer post IDs fail gracefully
+  Scenario Outline: Non-positive, non-integer, or out-of-range post IDs fail gracefully
     Given a WP install
 
     When I try `wp cache flush-post <id>`
@@ -215,11 +215,12 @@ Feature: Granular cache flushing operations
       """
 
     Examples:
-      | id  |
-      | 0   |
-      | -1  |
-      | 1.5 |
-      | 1e3 |
+      | id                   |
+      | 0                    |
+      | -1                   |
+      | 1.5                  |
+      | 1e3                  |
+      | 99999999999999999999 |
 
   @skip-object-cache
   Scenario Outline: Non-positive term IDs fail gracefully
